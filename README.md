@@ -1,0 +1,26 @@
+## First implementation thoughts
+
+Given our tasks run in parallel, our total task time should be equal
+to the sum of longest chain of dependant tasks. We need to assemble the tasks into lists of possible execution. We'll refer to these as task chains. If a task has multiple dependencies, it may end up in multiple task chains. Once we have all of our task chains, we just need to sum their estimated durations, and the longest one should be the total execution time.
+
+(author's note: Plotted this out functionally at first, with a plan to add objects as appropriate to clean up readability a bit.)
+
+## Limitations
+
+We currently cast duration as an integer, meaning we are only calcuating 
+values to the closest second. If we watned more precision we could migrate to float values.
+
+Our task list must be ordered such that any tasks with dependencies, appear after the task they are dependent on.
+
+## Usage
+
+This app was built with Python, and currently only uses standard libraries. No requirements or packages needed, although somewhat
+modern python is a good idea. This was written with 3.10.13.
+
+```(qcraft) cvncpu@devbox-00:~/qcraft$ python main.py -h
+usage: qcraft [-h] input_file
+
+positional arguments:                                                                                   input_file  A common separated value file with tasks to run.
+
+options:
+  -h, --help  show this help message and exit```
