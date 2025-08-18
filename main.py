@@ -6,20 +6,23 @@ author: Charles van Niman <charles@meowr.co>
 import argparse
 
 
-def get_input_file():
-  """Parse our command line input, and attempt to read our tasks file.
-
-  Returns:
-      list: A list of strings, each one a single line of our file.
-  """
+def setup_args():
+  """Fetch and parse our command line arguments with argparse."""
   parser = argparse.ArgumentParser("qcraft")
   parser.add_argument(
     "input_file",
     help="A common separated value file with tasks to run.",
     type=str
   )
-  input_file = parser.parse_args().input_file
 
+  return parser.parse_args()
+
+def get_input_file(input_file):
+  """Attempt to read our tasks file.
+
+  Returns:
+      list: A list of strings, each one a single line of our file.
+  """
   with open(input_file) as csvfile:
     return csvfile.read().splitlines()
 
@@ -118,7 +121,8 @@ def estimate_total_runtime(task_chains_list):
 
 
 if __name__ == "__main__":
-  file_lines = get_input_file()
+  args = setup_args()
+  file_lines = get_input_file(args.input_file)
   raw_tasks = parse_tasks(file_lines)
   task_chains = generate_task_chains(raw_tasks)
   total_runtime = estimate_total_runtime(task_chains)

@@ -5,12 +5,13 @@ to the sum of longest chain of dependant tasks. We need to assemble the tasks in
 
 (author's note: Plotted this out functionally at first, with a plan to add objects as appropriate to clean up readability a bit.)
 
+When it comes to execution, we need to keep a global state of completed jobs, that will signal to execution if all dependencies are met.
+
 ## Limitations
 
-We currently cast duration as an integer, meaning we are only calcuating 
-values to the closest second. If we watned more precision we could migrate to float values.
-
-Our task list must be ordered such that any tasks with dependencies, appear after the task they are dependent on.
+* We currently cast duration as an integer, meaning we are only calcuating values to the closest second. If we watned more precision we could migrate to float values.
+* Our task list must be ordered such that any tasks with dependencies, appear after the task they are dependent on.
+* Currently an empty dependency list is represented by a list with a single empty string. Probably a bit cleaner to have this be None.
 
 ## Usage
 
