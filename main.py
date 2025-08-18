@@ -17,6 +17,11 @@ def setup_args():
     action="store_true"
   )
   parser.add_argument(
+    "--timeit",
+    help="Display the difference between expected and actual runtime.",
+    action="store_true"
+  )
+  parser.add_argument(
     "input_file",
     help="A common separated value file with tasks to run.",
     type=str
@@ -130,6 +135,7 @@ def estimate_total_runtime(task_chains_list):
 def execute_task_chains(task_chains):
   """Take a list of tasks, and execute them in order."""
   completed_jobs = []
+  start = time.time()
 
   for chain in task_chains:
     for task in chain:
@@ -140,6 +146,9 @@ def execute_task_chains(task_chains):
         print(f"Executing {task['task']} now...")
         time.sleep(task['duration'] + random.randint(0, 1))
         completed_jobs.append(task['task'])
+
+  end = time.time()
+  return end - start
 
 
 if __name__ == "__main__":
@@ -152,4 +161,7 @@ if __name__ == "__main__":
   print(f"Longest task list has a {total_runtime} second estimated time.")
 
   if args.execute:
-    execute_task_chains(task_chains)
+    timeit = int(execute_task_chains(task_chains))
+    if args.timeit:
+      timediff = timeit - total_runtime
+      print(f"Estimated runtime: {timeit}s - {total_runtime}s = ({timediff}s)")
