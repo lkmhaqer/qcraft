@@ -4,6 +4,7 @@ author: Charles van Niman <charles@meowr.co>
 """
 
 import argparse
+import threading
 import time
 import random
 
@@ -135,6 +136,7 @@ def estimate_total_runtime(task_chains_list):
 def execute_task_chains(task_chains):
   """Take a list of tasks, and execute them in order."""
   completed_jobs = []
+  running_jobs = []
   start = time.time()
 
   for chain in task_chains:
@@ -143,12 +145,27 @@ def execute_task_chains(task_chains):
       not all(x in completed_jobs for x in task['dependencies']):
         print(f"Skipping {task['task']}, it depends on a previous task.")
       else:
-        print(f"Executing {task['task']} now...")
-        time.sleep(task['duration'] + random.randint(0, 1))
+        print(f"Scheduling {task['task']} now...")
+        job = threading.Thread(
+          target=run_task,
+          args=(task['duration'],task['task'])
+        )
+        job.start()
+        running_jobs.append(job)
         completed_jobs.append(task['task'])
+
+  for job in running_jobs:
+    job.join()
 
   end = time.time()
   return end - start
+
+
+def run_task(duration, name):
+  """A simple function to 'execute' our tasks. We add a random second to
+  keep it interesting."""
+  print(f"Running {name} now...")
+  time.sleep(duration + random.randint(0, 1))
 
 
 if __name__ == "__main__":
@@ -163,5 +180,5 @@ if __name__ == "__main__":
   if args.execute:
     timeit = int(execute_task_chains(task_chains))
     if args.timeit:
-      timediff = timeit - total_runtime
-      print(f"Estimated runtime: {timeit}s - {total_runtime}s = ({timediff}s)")
+      timediff = total_runtime - timeit
+      print(f"Estimated runtime [{total_runtime}] - Actual runtime [{timeit}] = {timediff}s")
