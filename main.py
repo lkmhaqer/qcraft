@@ -4,11 +4,18 @@ author: Charles van Niman <charles@meowr.co>
 """
 
 import argparse
+import time
+import random
 
 
 def setup_args():
   """Fetch and parse our command line arguments with argparse."""
   parser = argparse.ArgumentParser("qcraft")
+  parser.add_argument(
+    "--execute",
+    help="Execute the tasks, after validating and estimating.",
+    action="store_true"
+  )
   parser.add_argument(
     "input_file",
     help="A common separated value file with tasks to run.",
@@ -120,6 +127,21 @@ def estimate_total_runtime(task_chains_list):
   return expected_runtime
 
 
+def execute_task_chains(task_chains):
+  """Take a list of tasks, and execute them in order."""
+  completed_jobs = []
+
+  for chain in task_chains:
+    for task in chain:
+      if task['dependencies'] != [''] and \
+      not all(x in completed_jobs for x in task['dependencies']):
+        print(f"Skipping {task['task']}, it depends on a previous task.")
+      else:
+        print(f"Executing {task['task']} now...")
+        time.sleep(task['duration'] + random.randint(0, 1))
+        completed_jobs.append(task['task'])
+
+
 if __name__ == "__main__":
   args = setup_args()
   file_lines = get_input_file(args.input_file)
@@ -128,3 +150,6 @@ if __name__ == "__main__":
   total_runtime = estimate_total_runtime(task_chains)
 
   print(f"Longest task list has a {total_runtime} second estimated time.")
+
+  if args.execute:
+    execute_task_chains(task_chains)
