@@ -9,7 +9,7 @@ When it comes to execution, we need to keep a global state of completed jobs, th
 
 ## Limitations
 
-* We currently cast duration as an integer, meaning we are only calcuating values to the closest second. If we watned more precision we could migrate to float values.
+* We currently cast duration as an integer, meaning we are only calcuating values to the closest second. If we wanted more precision we could migrate to float values.
 * Our task list must be ordered such that any tasks with dependencies, appear after the task they are dependent on.
 * Currently an empty dependency list is represented by a list with a single empty string. Probably a bit cleaner to have this be None.
 
@@ -18,10 +18,12 @@ When it comes to execution, we need to keep a global state of completed jobs, th
 This app was built with Python, and currently only uses standard libraries. No requirements or packages needed, although somewhat
 modern python is a good idea. This was written with 3.10.13.
 
-```(qcraft) cvncpu@devbox-00:~/qcraft$ python main.py -h
-usage: qcraft [-h] input_file
+```usage: qcraft [-h] [--execute] [--timeit] input_file
 
-positional arguments:                                                                                   input_file  A common separated value file with tasks to run.
+positional arguments:
+  input_file  A common separated value file with tasks to run.
 
 options:
-  -h, --help  show this help message and exit```
+  -h, --help  show this help message and exit
+  --execute   Execute the tasks, after validating and estimating.
+  --timeit    Display the difference between expected and actual runtime.```
