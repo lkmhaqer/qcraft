@@ -4,22 +4,38 @@ author: Charles van Niman <charles@meowr.co>
 """
 
 import argparse
+import threading
+import time
+import random
 
 
-def get_input_file():
-  """Parse our command line input, and attempt to read our tasks file.
-
-  Returns:
-      list: A list of strings, each one a single line of our file.
-  """
+def setup_args():
+  """Fetch and parse our command line arguments with argparse."""
   parser = argparse.ArgumentParser("qcraft")
+  parser.add_argument(
+    "--execute",
+    help="Execute the tasks, after validating and estimating.",
+    action="store_true"
+  )
+  parser.add_argument(
+    "--timeit",
+    help="Display the difference between expected and actual runtime.",
+    action="store_true"
+  )
   parser.add_argument(
     "input_file",
     help="A common separated value file with tasks to run.",
     type=str
   )
-  input_file = parser.parse_args().input_file
 
+  return parser.parse_args()
+
+def get_input_file(input_file):
+  """Attempt to read our tasks file.
+
+  Returns:
+      list: A list of strings, each one a single line of our file.
+  """
   with open(input_file) as csvfile:
     return csvfile.read().splitlines()
 
@@ -117,10 +133,52 @@ def estimate_total_runtime(task_chains_list):
   return expected_runtime
 
 
+def execute_task_chains(task_chains):
+  """Take a list of tasks, and execute them in order."""
+  completed_jobs = []
+  running_jobs = []
+  start = time.time()
+
+  for chain in task_chains:
+    for task in chain:
+      if task['dependencies'] != [''] and \
+      not all(x in completed_jobs for x in task['dependencies']):
+        print(f"Skipping {task['task']}, it depends on a previous task.")
+      else:
+        print(f"Scheduling {task['task']} now...")
+        job = threading.Thread(
+          target=run_task,
+          args=(task['duration'],task['task'])
+        )
+        job.start()
+        running_jobs.append(job)
+        completed_jobs.append(task['task'])
+
+  for job in running_jobs:
+    job.join()
+
+  end = time.time()
+  return end - start
+
+
+def run_task(duration, name):
+  """A simple function to 'execute' our tasks. We add a random second to
+  keep it interesting."""
+  print(f"Running {name} now...")
+  time.sleep(duration + random.randint(0, 1))
+
+
 if __name__ == "__main__":
-  file_lines = get_input_file()
+  args = setup_args()
+  file_lines = get_input_file(args.input_file)
   raw_tasks = parse_tasks(file_lines)
   task_chains = generate_task_chains(raw_tasks)
   total_runtime = estimate_total_runtime(task_chains)
 
   print(f"Longest task list has a {total_runtime} second estimated time.")
+
+  if args.execute:
+    timeit = int(execute_task_chains(task_chains))
+    if args.timeit:
+      timediff = total_runtime - timeit
+      print(f"Estimated runtime [{total_runtime}] - Actual runtime [{timeit}] = {timediff}s")
