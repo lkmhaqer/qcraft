@@ -22,7 +22,8 @@ We have two tests written, to cover our line text parsing function. This could b
 This app was built with Python, and currently only uses standard libraries. No requirements or packages needed, although somewhat
 modern python is a good idea. This was written with 3.10.13.
 
-```usage: qcraft [-h] [--execute] [--timeit] input_file
+```
+usage: qcraft [-h] [--execute] [--timeit] input_file
 
 positional arguments:
   input_file  A common separated value file with tasks to run.
@@ -30,13 +31,16 @@ positional arguments:
 options:
   -h, --help  show this help message and exit
   --execute   Execute the tasks, after validating and estimating.
-  --timeit    Display the difference between expected and actual runtime.```
+  --timeit    Display the difference between expected and actual runtime.
+```
 
 Code can be tested with the test python file:
 
-```(qcraft) user@devbox-00:~/qcraft$ python test.py
+```
+(qcraft) user@devbox-00:~/qcraft$ python test.py
 ..
 ----------------------------------------------------------------------
 Ran 2 tests in 0.001s
 
-OK```
+OK
+```
